@@ -384,7 +384,7 @@ body {
 <!-- ===== 头部 ===== -->
 <div class="header">
   <h1>🏙️ 东北三城土地市场日历</h1>
-  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.29</span></div>
+  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.30</span></div>
       <div class="update-time" id="updateTime">⏱ 数据加载中...</div>
 </div>
 
@@ -529,7 +529,7 @@ body {
 // ===== 全局状态 =====
 const STORAGE_KEY = 'land_calendar_events';
 const UPDATE_TIME_KEY = 'land_calendar_last_update';
-const DATA_VERSION = 31;  // 递增此数字可强制所有设备刷新数据
+const DATA_VERSION = 32;  // 递增此数字可强制所有设备刷新数据
 const VERSION_KEY = 'land_calendar_data_version';
 
 function updateTimeDisplay() {
@@ -798,6 +798,7 @@ function updateDetailPanel() {
         <span class="ev-name">${escHtml(e.name)}</span>
         <div class="ev-tags">
           <span class="ev-tag ${e.type === '挂牌' ? 'tag-listing' : e.type === '法拍' ? 'tag-auction' : e.type === '待成交' ? 'tag-pending' : 'tag-deal'}">${e.type}</span>
+          ${e.plate ? `<span class="ev-tag" style="background:${plateColorHex(e.plateColor)}">${escHtml(e.plate)}${e.plateLabel ? '·' + escHtml(e.plateLabel) : ''}</span>` : ''}
         </div>
       </div>
       <div class="ev-detail">
@@ -834,6 +835,10 @@ function countByCityType(evs) {
 
 function dotClass(city) {
   return city === '沈阳' ? 'dot-sy' : city === '大连' ? 'dot-dl' : 'dot-cc';
+}
+
+function plateColorHex(c) {
+  return { '橙色':'#F39C12', '黄色':'#D4AC0D', '蓝色':'#3498DB', '红色':'#E74C3C', '灰色':'#95A5A6' }[c] || '#95A5A6';
 }
 
 function renderStatsTable(evs, showBuyerCol) {
@@ -1101,86 +1106,86 @@ function clearAllData() {
 
 // ===== 真实数据（仅住宅/商住/法拍 | 逐条核实竞得人、面积、日期 | 数据采集日：2026-07-28） =====
 function getRealData() {
-  // v2.29·12/1修正：沈阳美园东路南待成交日期 12/3(报名截止)→12/7(竞拍日) | 规则：地块时间统一用竞拍/成交日，不用报名截止日
+  // v2.30·12/1新增：用extdata补充6×6板块标签(plateLabel)与颜色(plateColor)——沈阳全量+大连部分+长春莲花山 | 渲染加彩色板块标签 | 大连9月后/长春2026数据待extdata同步后补
   const rawData = [
     // ========== 沈阳 ==========
     // --- 北陵农场三期（沈土挂[2025]13号·公告12/26）---
-    { city:'沈阳',type:'挂牌',name:'北陵农场三期 SYTJ202504004',district:'皇姑区',area:'20,429',price:'17,399（起始）',buyer:'',date:'2025-12-26' },
-    { city:'沈阳',type:'成交',name:'北陵农场三期 SYTJ202504004（开年首拍）',district:'皇姑区',area:'20,429',price:'17,399',buyer:'皇姑区首府科创城市建设置业',date:'2026-01-15' },
+    { city:'沈阳',type:'挂牌',name:'北陵农场三期 SYTJ202504004',district:'皇姑区',area:'20,429',price:'17,399（起始）',buyer:'',date:'2025-12-26',plate:'首府新区',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'北陵农场三期 SYTJ202504004（开年首拍）',district:'皇姑区',area:'20,429',price:'17,399',buyer:'皇姑区首府科创城市建设置业',date:'2026-01-15',plate:'首府新区',plateLabel:'3U1',plateColor:'橙色' },
     // --- 蒲丰路南（沈土挂[2026]1号·公告2/18）---
-    { city:'沈阳',type:'挂牌',name:'蒲丰路南-1',district:'沈北新区',area:'29,020',price:'9,432（起始）',buyer:'',date:'2026-02-18' },
-    { city:'沈阳',type:'成交',name:'蒲丰路南-1',district:'沈北新区',area:'29,020',price:'9,432',buyer:'沈阳大溥房地产开发有限公司',date:'2026-03-10' },
-    { city:'沈阳',type:'挂牌',name:'蒲丰路南-3',district:'沈北新区',area:'49,635',price:'16,131（起始）',buyer:'',date:'2026-02-18' },
-    { city:'沈阳',type:'成交',name:'蒲丰路南-3',district:'沈北新区',area:'49,635',price:'16,131',buyer:'沈阳大溥房地产开发有限公司',date:'2026-03-10' },
+    { city:'沈阳',type:'挂牌',name:'蒲丰路南-1',district:'沈北新区',area:'29,020',price:'9,432（起始）',buyer:'',date:'2026-02-18',plate:'道义',plateLabel:'3C1/5U1',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'蒲丰路南-1',district:'沈北新区',area:'29,020',price:'9,432',buyer:'沈阳大溥房地产开发有限公司',date:'2026-03-10',plate:'道义',plateLabel:'3C1/5U1',plateColor:'黄色' },
+    { city:'沈阳',type:'挂牌',name:'蒲丰路南-3',district:'沈北新区',area:'49,635',price:'16,131（起始）',buyer:'',date:'2026-02-18',plate:'道义',plateLabel:'3C1/5U1',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'蒲丰路南-3',district:'沈北新区',area:'49,635',price:'16,131',buyer:'沈阳大溥房地产开发有限公司',date:'2026-03-10',plate:'道义',plateLabel:'3C1/5U1',plateColor:'黄色' },
     // --- 富民南街/中储·华润（沈土挂[2026]2号·公告2/26）---
-    { city:'沈阳',type:'挂牌',name:'富民南街11号-1（中储组团）',district:'浑南区',area:'140,156',price:'111,003（起始）',buyer:'',date:'2026-02-26' },
-    { city:'沈阳',type:'成交',name:'富民南街11号-1（中储组团·华润）',district:'浑南区',area:'140,156',price:'111,003',buyer:'华润置地',date:'2026-03-18' },
-    { city:'沈阳',type:'挂牌',name:'富民南街11号-3（中储组团）',district:'浑南区',area:'115,531',price:'100,599（起始）',buyer:'',date:'2026-02-26' },
-    { city:'沈阳',type:'成交',name:'富民南街11号-3（中储组团·华润）',district:'浑南区',area:'115,531',price:'100,599',buyer:'华润置地',date:'2026-03-18' },
-    { city:'沈阳',type:'挂牌',name:'富民南街11号-4（中储组团）',district:'浑南区',area:'77,709',price:'85,977（起始）',buyer:'',date:'2026-02-26' },
-    { city:'沈阳',type:'成交',name:'富民南街11号-4（中储组团·华润）',district:'浑南区',area:'77,709',price:'85,977',buyer:'华润置地',date:'2026-03-18' },
+    { city:'沈阳',type:'挂牌',name:'富民南街11号-1（中储组团）',district:'浑南区',area:'140,156',price:'111,003（起始）',buyer:'',date:'2026-02-26',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'富民南街11号-1（中储组团·华润）',district:'浑南区',area:'140,156',price:'111,003',buyer:'华润置地',date:'2026-03-18',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'挂牌',name:'富民南街11号-3（中储组团）',district:'浑南区',area:'115,531',price:'100,599（起始）',buyer:'',date:'2026-02-26',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'富民南街11号-3（中储组团·华润）',district:'浑南区',area:'115,531',price:'100,599',buyer:'华润置地',date:'2026-03-18',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'挂牌',name:'富民南街11号-4（中储组团）',district:'浑南区',area:'77,709',price:'85,977（起始）',buyer:'',date:'2026-02-26',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'富民南街11号-4（中储组团·华润）',district:'浑南区',area:'77,709',price:'85,977',buyer:'华润置地',date:'2026-03-18',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
     // --- 于洪新城（沈土挂[2026]4号·公告4/16）---
-    { city:'沈阳',type:'挂牌',name:'于洪新城75-2号',district:'于洪区',area:'42,736',price:'24,174（起始）',buyer:'',date:'2026-04-16' },
-    { city:'沈阳',type:'成交',name:'于洪新城75-2号',district:'于洪区',area:'42,736',price:'24,174',buyer:'沈阳新东升房地产开发有限公司',date:'2026-05-06' },
+    { city:'沈阳',type:'挂牌',name:'于洪新城75-2号',district:'于洪区',area:'42,736',price:'24,174（起始）',buyer:'',date:'2026-04-16',plate:'南阳湖',plateLabel:'5U1/3C2',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'于洪新城75-2号',district:'于洪区',area:'42,736',price:'24,174',buyer:'沈阳新东升房地产开发有限公司',date:'2026-05-06',plate:'南阳湖',plateLabel:'5U1/3C2',plateColor:'黄色' },
     // --- 铁路机校（沈土挂[2026]5号·公告5/5）---
-    { city:'沈阳',type:'挂牌',name:'铁路机校 SYTJ202604002',district:'皇姑区',area:'86,246',price:'115,501（起始）',buyer:'',date:'2026-05-05' },
-    { city:'沈阳',type:'成交',name:'铁路机校 SYTJ202604002【地铁TOD】',district:'皇姑区',area:'86,246',price:'115,501',buyer:'沈阳地铁晨瑞项目管理有限公司',date:'2026-05-25' },
+    { city:'沈阳',type:'挂牌',name:'铁路机校 SYTJ202604002',district:'皇姑区',area:'86,246',price:'115,501（起始）',buyer:'',date:'2026-05-05',plate:'怒江',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'铁路机校 SYTJ202604002【地铁TOD】',district:'皇姑区',area:'86,246',price:'115,501',buyer:'沈阳地铁晨瑞项目管理有限公司',date:'2026-05-25',plate:'怒江',plateLabel:'3U2',plateColor:'橙色' },
     // --- 沈抚（沈抚网挂[2026]3号·公告5/12）---
-    { city:'沈阳',type:'挂牌',name:'SF-WJ-01-B 沈抚示范区',district:'浑南区',area:'55,231',price:'15,754（起始）',buyer:'',date:'2026-05-12' },
-    { city:'沈阳',type:'成交',name:'SF-WJ-01-B 沈抚示范区（四代住宅）',district:'浑南区',area:'55,231',price:'15,754',buyer:'辽宁沈抚方大置业有限公司',date:'2026-06-01' },
+    { city:'沈阳',type:'挂牌',name:'SF-WJ-01-B 沈抚示范区',district:'浑南区',area:'55,231',price:'15,754（起始）',buyer:'',date:'2026-05-12',plate:'沈抚南',plateLabel:'7O',plateColor:'灰色' },
+    { city:'沈阳',type:'成交',name:'SF-WJ-01-B 沈抚示范区（四代住宅）',district:'浑南区',area:'55,231',price:'15,754',buyer:'辽宁沈抚方大置业有限公司',date:'2026-06-01',plate:'沈抚南',plateLabel:'7O',plateColor:'灰色' },
     // --- 永安路北（京东司法拍卖·无法挂牌）---
     { city:'沈阳',type:'成交',name:'和平区永安路北地块（原丽阳广场·十年断供破局）',district:'和平区',area:'~7,400',price:'（未公开披露）',buyer:'新世纪集团',date:'2026-07-02' },
     // --- 沈阳 正在挂牌 ---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202604001 澜沧江街西-1',district:'皇姑区',area:'20,098',price:'14,836（起始）',buyer:'',date:'2026-06-20' },
-    { city:'沈阳',type:'挂牌',name:'SYTJ202603001 北一东路63号【拍卖出让·一环内】',district:'铁西区',area:'5,071',price:'5,620元/㎡（起拍）',buyer:'',date:'2026-07-02' },
-    { city:'沈阳',type:'挂牌',name:'SYTJ202602001 文化路南地块【二类居住·沈河核心】',district:'沈河区',area:'37,983',price:'楼面9,566元/㎡（起始）',buyer:'',date:'2026-07-09' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202604001 澜沧江街西-1',district:'皇姑区',area:'20,098',price:'14,836（起始）',buyer:'',date:'2026-06-20',plate:'道义南',plateLabel:'5U1',plateColor:'黄色' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202603001 北一东路63号【拍卖出让·一环内】',district:'铁西区',area:'5,071',price:'5,620元/㎡（起拍）',buyer:'',date:'2026-07-02',plate:'铁西广场',plateLabel:'4U2',plateColor:'橙色' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202602001 文化路南地块【二类居住·沈河核心】',district:'沈河区',area:'37,983',price:'楼面9,566元/㎡（起始）',buyer:'',date:'2026-07-09',plate:'南塔',plateLabel:'3U2',plateColor:'橙色' },
     // --- 沈阳 新挂牌（沈土挂[2026]8号·7/9公告·王家湾+于洪）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606007 祝科街东浑南中路北（王家湾·≤1.5）',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'',date:'2026-07-09' },
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606008 祝科街东文欣苑北-1（王家湾·≤2.0）',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'',date:'2026-07-09' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606007 祝科街东浑南中路北（王家湾·≤1.5）',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'',date:'2026-07-09',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606008 祝科街东文欣苑北-1（王家湾·≤2.0）',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'',date:'2026-07-09',plate:'东湖',plateLabel:'3C2',plateColor:'黄色' },
     // --- 沈阳 新挂牌（沈土挂[2026]10号·7/22公告·榆树台低密）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606005 华园路南金阳大街西-1【榆树台低密·≤1.2】',district:'浑南区',area:'40,002',price:'楼面6,225元/㎡（起始）',buyer:'',date:'2026-07-22' },
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606011 美园路南新科街东-1【榆树台·盛京玖章南·≤1.1】',district:'浑南区',area:'73,345',price:'楼面6,700元/㎡（起始·总价5.41亿）',buyer:'',date:'2026-08-04' },
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606007 祝科街东浑南中路北【二度挂牌·≤1.5】',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'',date:'2026-08-13' },
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606008 祝科街东文欣苑北-1【二度挂牌·≤2.0】',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'',date:'2026-08-13' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606005 华园路南金阳大街西-1【榆树台低密·≤1.2】',district:'浑南区',area:'40,002',price:'楼面6,225元/㎡（起始）',buyer:'',date:'2026-07-22',plate:'奥体',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606011 美园路南新科街东-1【榆树台·盛京玖章南·≤1.1】',district:'浑南区',area:'73,345',price:'楼面6,700元/㎡（起始·总价5.41亿）',buyer:'',date:'2026-08-04',plate:'朗勤',plateLabel:'3C1',plateColor:'黄色' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606007 祝科街东浑南中路北【二度挂牌·≤1.5】',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'',date:'2026-08-13',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606008 祝科街东文欣苑北-1【二度挂牌·≤2.0】',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'',date:'2026-08-13',plate:'东湖',plateLabel:'3C2',plateColor:'黄色' },
     // --- 沈阳 新挂牌（沈土挂[2026]14号·9/10公告·皇姑北陵农场二期西）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202604003 北陵农场二期西【首府新区·地铁6号线西窑站·≤1.7】',district:'皇姑区',area:'29,719',price:'楼面5,060元/㎡（起始）',buyer:'',date:'2026-09-10' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202604003 北陵农场二期西【首府新区·地铁6号线西窑站·≤1.7】',district:'皇姑区',area:'29,719',price:'楼面5,060元/㎡（起始）',buyer:'',date:'2026-09-10',plate:'首府西',plateLabel:'3C1',plateColor:'黄色' },
     // --- 沈阳 新挂牌（沈土挂[2026]13号·8/28公告·大东望花+北大营·9/30截牌）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202605002 轩兴四路北-1-3【大东望花低密·≤1.4】',district:'大东区',area:'65,298',price:'楼面4,640元/㎡（起始）',buyer:'',date:'2026-08-28' },
-    { city:'沈阳',type:'挂牌',name:'SYTJ202605003 观泉路南-2【大东北大营·原北盛汽车厂·≤2.0】',district:'大东区',area:'107,124',price:'楼面4,440元/㎡（起始）',buyer:'',date:'2026-08-28' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202605002 轩兴四路北-1-3【大东望花低密·≤1.4】',district:'大东区',area:'65,298',price:'楼面4,640元/㎡（起始）',buyer:'',date:'2026-08-28',plate:'榆林',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202605003 观泉路南-2【大东北大营·原北盛汽车厂·≤2.0】',district:'大东区',area:'107,124',price:'楼面4,440元/㎡（起始）',buyer:'',date:'2026-08-28',plate:'二台子',plateLabel:'3U1',plateColor:'橙色' },
     // --- 沈阳 新挂牌（沈土挂[2026]15号·9/30公告·沈北蒲丰路南-4）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202608011 蒲丰路南-4【沈北七星大街东·R2·≤1.2】',district:'沈北新区',area:'47,007',price:'楼面2,538元/㎡（起始）',buyer:'',date:'2026-09-30' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202608011 蒲丰路南-4【沈北七星大街东·R2·≤1.2】',district:'沈北新区',area:'47,007',price:'楼面2,538元/㎡（起始）',buyer:'',date:'2026-09-30',plate:'大学城',plateLabel:'3U1/5U2',plateColor:'黄色' },
     // --- 沈阳 新挂牌（沈土挂[2026]16号·10/21公告·皇姑北陵农场二期东）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202604004 北陵农场二期东【首府新区·地铁6号线西窑站·≤1.6】',district:'皇姑区',area:'23,025',price:'楼面5,061元/㎡（起始）',buyer:'',date:'2026-10-21' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202604004 北陵农场二期东【首府新区·地铁6号线西窑站·≤1.6】',district:'皇姑区',area:'23,025',price:'楼面5,061元/㎡（起始）',buyer:'',date:'2026-10-21',plate:'世纪大厦',plateLabel:'3U2',plateColor:'橙色' },
     // --- 沈阳 新挂牌（沈土网挂[2026]18号·11/4公告·浑南美园东路南绮霞街西-1）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606025 美园东路南绮霞街西-1【浑南·R2·≤1.2】',district:'浑南区',area:'25,098',price:'18,748万（起始）',buyer:'',date:'2026-11-04' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606025 美园东路南绮霞街西-1【浑南·R2·≤1.2】',district:'浑南区',area:'25,098',price:'18,748万（起始）',buyer:'',date:'2026-11-04',plate:'奥体',plateLabel:'3U2',plateColor:'橙色' },
     // --- 沈阳 新挂牌（沈土挂[2026]17号·10/30公告·浑南白塔河二路南）---
-    { city:'沈阳',type:'挂牌',name:'SYTJ202606021 白塔河二路南沈中大街东【浑南·R2·≤1.6】',district:'浑南区',area:'47,123',price:'45,238万（起始）',buyer:'',date:'2026-10-30' },
+    { city:'沈阳',type:'挂牌',name:'SYTJ202606021 白塔河二路南沈中大街东【浑南·R2·≤1.6】',district:'浑南区',area:'47,123',price:'45,238万（起始）',buyer:'',date:'2026-10-30',plate:'全运',plateLabel:'3U2',plateColor:'橙色' },
 
     // --- 沈阳 待成交（截止日） ---
-    { city:'沈阳',type:'待成交',name:'SYTJ202604001 澜沧江街西-1【已流拍】',district:'皇姑区',area:'20,098',price:'14,836（起始）',buyer:'无人报价（已流拍）',date:'2026-07-10' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202603001 北一东路63号【拍卖·流拍/待核实】',district:'铁西区',area:'5,071',price:'5,620元/㎡（起拍）',buyer:'结果未公布（可能流拍）',date:'2026-07-22' },
-    { city:'沈阳',type:'成交',name:'SYTJ202602001 文化路南地块【原药科大学·二类居住·地王回归】',district:'沈河区',area:'37,983',price:'115,000万（楼面11,650元/㎡·溢价21.79%）',buyer:'绿城中国',date:'2026-08-11' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606007 祝科街东浑南中路北（王家湾·≤1.5）【8/11流拍】',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606008 祝科街东文欣苑北-1（王家湾·≤2.0）【8/11流拍】',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11' },
-    { city:'沈阳',type:'成交',name:'SYTJ202606005 华园路南金阳大街西-1【榆树台低密·≤1.2】',district:'浑南区',area:'40,002',price:'29,881万（楼面6,225元/㎡底价）',buyer:'沈阳万锦房地产开发有限公司',date:'2026-08-24' },
-    { city:'沈阳',type:'成交',name:'SYTJ202606011 美园路南新科街东-1【榆树台·盛京玖章南·≤1.1·中海】',district:'浑南区',area:'73,345',price:'54,055万（楼面6,700元/㎡底价）',buyer:'中海地产（沈阳）有限公司',date:'2026-09-04' },
-    { city:'沈阳',type:'成交',name:'SYTJ202606007 祝科街东浑南中路北【王家湾·≤1.5】',district:'浑南区',area:'16,260',price:'10,524万（楼面4,315元/㎡底价）',buyer:'沈阳新屹置业有限公司（浑南国资）',date:'2026-09-15' },
-    { city:'沈阳',type:'成交',name:'SYTJ202606008 祝科街东文欣苑北-1【王家湾·≤2.0】',district:'浑南区',area:'36,249',price:'26,788万（楼面3,695元/㎡底价）',buyer:'沈阳新屹置业有限公司（浑南国资）',date:'2026-09-15' },
-    { city:'沈阳',type:'成交',name:'SYTJ202604003 北陵农场二期西【首府新区·地铁6号线西窑站·≤1.7·金垣】',district:'皇姑区',area:'29,719',price:'25,766万（楼面5,100元/㎡·溢价0.79%）',buyer:'沈阳金垣置业有限公司',date:'2026-10-19' },
-    { city:'沈阳',type:'成交',name:'SYTJ202608011 蒲丰路南-4【沈北七星大街东·R2·≤1.2·荣信】',district:'沈北新区',area:'47,007',price:'14,316万（楼面2,538元/㎡底价）',buyer:'沈阳荣信恒达商业房地产开发有限公司（荣信集团）',date:'2026-11-02' },
-    { city:'沈阳',type:'成交',name:'SYTJ202604004 北陵农场二期东【首府新区·地铁6号线西窑站·≤1.6·金垣】',district:'皇姑区',area:'23,025',price:'18,645万（楼面5,061元/㎡底价）',buyer:'沈阳金垣置业有限公司',date:'2026-11-23' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606025 美园东路南绮霞街西-1【浑南·R2·≤1.2】',district:'浑南区',area:'25,098',price:'18,748万（起始）',buyer:'待结果',date:'2026-12-07' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606021 白塔河二路南沈中大街东【浑南·R2·≤1.6】',district:'浑南区',area:'47,123',price:'45,238万（起始）',buyer:'待结果',date:'2026-12-02' },
-    { city:'沈阳',type:'成交',name:'SYTJ202605002 轩兴四路北-1-3【大东望花低密·≤1.4·龙湖】',district:'大东区',area:'65,298',price:'42,417万（楼面4,640元/㎡底价）',buyer:'沈阳恒永置业有限公司（龙湖）',date:'2026-09-30' },
-    { city:'沈阳',type:'成交',name:'SYTJ202605003 观泉路南-2【大东北大营·原北盛汽车厂·≤2.0·招商】',district:'大东区',area:'107,124',price:'95,126万（楼面4,440元/㎡底价）',buyer:'招商局地产（北京）有限公司（招商蛇口）',date:'2026-09-30' },
+    { city:'沈阳',type:'待成交',name:'SYTJ202604001 澜沧江街西-1【已流拍】',district:'皇姑区',area:'20,098',price:'14,836（起始）',buyer:'无人报价（已流拍）',date:'2026-07-10',plate:'道义南',plateLabel:'5U1',plateColor:'黄色' },
+    { city:'沈阳',type:'待成交',name:'SYTJ202603001 北一东路63号【拍卖·流拍/待核实】',district:'铁西区',area:'5,071',price:'5,620元/㎡（起拍）',buyer:'结果未公布（可能流拍）',date:'2026-07-22',plate:'铁西广场',plateLabel:'4U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202602001 文化路南地块【原药科大学·二类居住·地王回归】',district:'沈河区',area:'37,983',price:'115,000万（楼面11,650元/㎡·溢价21.79%）',buyer:'绿城中国',date:'2026-08-11',plate:'南塔',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'待成交',name:'SYTJ202606007 祝科街东浑南中路北（王家湾·≤1.5）【8/11流拍】',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'待成交',name:'SYTJ202606008 祝科街东文欣苑北-1（王家湾·≤2.0）【8/11流拍】',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11',plate:'东湖',plateLabel:'3C2',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202606005 华园路南金阳大街西-1【榆树台低密·≤1.2】',district:'浑南区',area:'40,002',price:'29,881万（楼面6,225元/㎡底价）',buyer:'沈阳万锦房地产开发有限公司',date:'2026-08-24',plate:'奥体',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202606011 美园路南新科街东-1【榆树台·盛京玖章南·≤1.1·中海】',district:'浑南区',area:'73,345',price:'54,055万（楼面6,700元/㎡底价）',buyer:'中海地产（沈阳）有限公司',date:'2026-09-04',plate:'朗勤',plateLabel:'3C1',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202606007 祝科街东浑南中路北【王家湾·≤1.5】',district:'浑南区',area:'16,260',price:'10,524万（楼面4,315元/㎡底价）',buyer:'沈阳新屹置业有限公司（浑南国资）',date:'2026-09-15',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202606008 祝科街东文欣苑北-1【王家湾·≤2.0】',district:'浑南区',area:'36,249',price:'26,788万（楼面3,695元/㎡底价）',buyer:'沈阳新屹置业有限公司（浑南国资）',date:'2026-09-15',plate:'东湖',plateLabel:'3C2',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202604003 北陵农场二期西【首府新区·地铁6号线西窑站·≤1.7·金垣】',district:'皇姑区',area:'29,719',price:'25,766万（楼面5,100元/㎡·溢价0.79%）',buyer:'沈阳金垣置业有限公司',date:'2026-10-19',plate:'首府西',plateLabel:'3C1',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202608011 蒲丰路南-4【沈北七星大街东·R2·≤1.2·荣信】',district:'沈北新区',area:'47,007',price:'14,316万（楼面2,538元/㎡底价）',buyer:'沈阳荣信恒达商业房地产开发有限公司（荣信集团）',date:'2026-11-02',plate:'大学城',plateLabel:'3U1/5U2',plateColor:'黄色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202604004 北陵农场二期东【首府新区·地铁6号线西窑站·≤1.6·金垣】',district:'皇姑区',area:'23,025',price:'18,645万（楼面5,061元/㎡底价）',buyer:'沈阳金垣置业有限公司',date:'2026-11-23',plate:'世纪大厦',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'待成交',name:'SYTJ202606025 美园东路南绮霞街西-1【浑南·R2·≤1.2】',district:'浑南区',area:'25,098',price:'18,748万（起始）',buyer:'待结果',date:'2026-12-07',plate:'奥体',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'待成交',name:'SYTJ202606021 白塔河二路南沈中大街东【浑南·R2·≤1.6】',district:'浑南区',area:'47,123',price:'45,238万（起始）',buyer:'待结果',date:'2026-12-02',plate:'全运',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202605002 轩兴四路北-1-3【大东望花低密·≤1.4·龙湖】',district:'大东区',area:'65,298',price:'42,417万（楼面4,640元/㎡底价）',buyer:'沈阳恒永置业有限公司（龙湖）',date:'2026-09-30',plate:'榆林',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202605003 观泉路南-2【大东北大营·原北盛汽车厂·≤2.0·招商】',district:'大东区',area:'107,124',price:'95,126万（楼面4,440元/㎡底价）',buyer:'招商局地产（北京）有限公司（招商蛇口）',date:'2026-09-30',plate:'二台子',plateLabel:'3U1',plateColor:'橙色' },
 
     // ========== 大连 ==========
     // --- 马栏啤酒厂（公告12/20）---
-    { city:'大连',type:'挂牌',name:'大城(2025)-12号 马栏啤酒厂地块',district:'沙河口区',area:'99,212',price:'73,666（起始）',buyer:'',date:'2025-12-20' },
-    { city:'大连',type:'成交',name:'大城(2025)-12号 马栏啤酒厂地块',district:'沙河口区',area:'99,212',price:'73,666',buyer:'保利(大连)+沈阳金地恒耀',date:'2026-01-09' },
+    { city:'大连',type:'挂牌',name:'大城(2025)-12号 马栏啤酒厂地块',district:'沙河口区',area:'99,212',price:'73,666（起始）',buyer:'',date:'2025-12-20',plate:'马栏广场',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'大连',type:'成交',name:'大城(2025)-12号 马栏啤酒厂地块',district:'沙河口区',area:'99,212',price:'73,666',buyer:'保利(大连)+沈阳金地恒耀',date:'2026-01-09',plate:'马栏广场',plateLabel:'3U2',plateColor:'橙色' },
     // --- 泉水河三宗（2025年第96号·12/29公告·1/8挂牌）---
-    { city:'大连',type:'挂牌',name:'大城(2025)-14号 泉水河B4区',district:'甘井子区',area:'15,660',price:'13,819（起始）',buyer:'',date:'2026-01-08' },
-    { city:'大连',type:'成交',name:'大城(2025)-14号 泉水河B4区',district:'甘井子区',area:'15,660',price:'13,819',buyer:'润盛隆（辽宁）置业有限公司',date:'2026-01-28' },
+    { city:'大连',type:'挂牌',name:'大城(2025)-14号 泉水河B4区',district:'甘井子区',area:'15,660',price:'13,819（起始）',buyer:'',date:'2026-01-08',plate:'泉水',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'大连',type:'成交',name:'大城(2025)-14号 泉水河B4区',district:'甘井子区',area:'15,660',price:'13,819',buyer:'润盛隆（辽宁）置业有限公司',date:'2026-01-28',plate:'泉水',plateLabel:'3U1',plateColor:'橙色' },
     { city:'大连',type:'挂牌',name:'大城(2025)-15号 泉水河B6区',district:'甘井子区',area:'24,953',price:'17,624（起始）',buyer:'',date:'2026-01-08' },
     { city:'大连',type:'成交',name:'大城(2025)-15号 泉水河B6区',district:'甘井子区',area:'24,953',price:'17,624',buyer:'辽宁日升地产有限公司',date:'2026-01-28' },
     { city:'大连',type:'挂牌',name:'大城(2025)-16号 泉水河',district:'甘井子区',area:'14,711',price:'10,356（起始）',buyer:'',date:'2026-01-08' },
@@ -1192,8 +1197,8 @@ function getRealData() {
     { city:'大连',type:'挂牌',name:'大甘(2026)-1号 营城子',district:'甘井子区',area:'55,067',price:'11,539（起始）',buyer:'',date:'2026-03-28' },
     { city:'大连',type:'成交',name:'大甘(2026)-1号 营城子',district:'甘井子区',area:'55,067',price:'11,539',buyer:'大连甘城房地产开发有限公司',date:'2026-04-17' },
     // --- 棉麻厂+黄山路（公告5/9）---
-    { city:'大连',type:'挂牌',name:'大城(2026)-7号 棉麻厂地块',district:'甘井子区',area:'45,662',price:'35,004（起始）',buyer:'',date:'2026-05-09' },
-    { city:'大连',type:'成交',name:'大城(2026)-7号 棉麻厂地块【龙湖重返大连】',district:'甘井子区',area:'45,662',price:'35,004',buyer:'龙湖地产',date:'2026-05-29' },
+    { city:'大连',type:'挂牌',name:'大城(2026)-7号 棉麻厂地块',district:'甘井子区',area:'45,662',price:'35,004（起始）',buyer:'',date:'2026-05-09',plate:'体育新城',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'大连',type:'成交',name:'大城(2026)-7号 棉麻厂地块【龙湖重返大连】',district:'甘井子区',area:'45,662',price:'35,004',buyer:'龙湖地产',date:'2026-05-29',plate:'体育新城',plateLabel:'3U1',plateColor:'橙色' },
     { city:'大连',type:'挂牌',name:'大城(2026)-5号 黄山路东侧',district:'甘井子区',area:'5,028',price:'6,693（起始）',buyer:'',date:'2026-05-09' },
     { city:'大连',type:'成交',name:'大城(2026)-5号 黄山路东侧',district:'甘井子区',area:'5,028',price:'6,693',buyer:'中森国际养老产业有限公司',date:'2026-05-29' },
     // --- 天丰街（2026年第33号·5/25公告·6/5挂牌）---
@@ -1202,9 +1207,9 @@ function getRealData() {
     // --- 大连 正在挂牌 ---
     { city:'大连',type:'挂牌',name:'大城(2026)-8号 胜利东路南A【捆绑①·7/6-7/15】',district:'西岗区',area:'16,040',price:'25,928（起始）',buyer:'',date:'2026-06-25' },
     { city:'大连',type:'挂牌',name:'大城(2026)-9号 胜利东路南B【捆绑②·7/6-7/15】',district:'西岗区',area:'17,142',price:'37,718（起始）',buyer:'',date:'2026-06-25' },
-    { city:'大连',type:'挂牌',name:'大甘(2026)-5号 美林园北侧【捆绑①·起拍4,750元/㎡】',district:'甘井子区',area:'30,255',price:'22,121（起始）',buyer:'',date:'2026-07-03' },
-    { city:'大连',type:'挂牌',name:'大甘(2026)-6号 美林园北侧【捆绑②】',district:'甘井子区',area:'46,128',price:'保证金6,824',buyer:'',date:'2026-07-03' },
-    { city:'大连',type:'挂牌',name:'大城(2026)-10号 东港K03-1（原恒大迦南公馆·商改住）',district:'中山区',area:'7,478',price:'16,899（起始）',buyer:'',date:'2026-07-07' },
+    { city:'大连',type:'挂牌',name:'大甘(2026)-5号 美林园北侧【捆绑①·起拍4,750元/㎡】',district:'甘井子区',area:'30,255',price:'22,121（起始）',buyer:'',date:'2026-07-03',plate:'机场北',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'大连',type:'挂牌',name:'大甘(2026)-6号 美林园北侧【捆绑②】',district:'甘井子区',area:'46,128',price:'保证金6,824',buyer:'',date:'2026-07-03',plate:'机场北',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'大连',type:'挂牌',name:'大城(2026)-10号 东港K03-1（原恒大迦南公馆·商改住）',district:'中山区',area:'7,478',price:'16,899（起始）',buyer:'',date:'2026-07-07',plate:'东港',plateLabel:'3T',plateColor:'红色' },
     { city:'大连',type:'挂牌',name:'大甘(2026)-7号 万科大家南侧高云路东【≤1.19】',district:'甘井子区',area:'9,288',price:'8,032万（起始）',buyer:'',date:'2026-08-26' },
     { city:'大连',type:'挂牌',name:'大甘(2025)-6号 革镇堡中革村【地铁2号线革镇堡站·≤1.6】',district:'甘井子区',area:'68,000',price:'41,400万（楼面3,802元/㎡起始）',buyer:'',date:'2026-08-14' },
     // --- 大连 新挂牌（2026年第69号·9/15公告·中山区长江东路南）---
@@ -1218,9 +1223,9 @@ function getRealData() {
     // --- 大连 待成交（截止日） ---
     { city:'大连',type:'成交',name:'大城(2026)-8号 胜利东路南A【捆绑①·溢价30%】',district:'西岗区',area:'16,040',price:'33,781',buyer:'大连润海房地产有限公司（华润置地）',date:'2026-07-15' },
     { city:'大连',type:'成交',name:'大城(2026)-9号 胜利东路南B【捆绑②·溢价31%】',district:'西岗区',area:'17,142',price:'49,465',buyer:'大连润海房地产有限公司（华润置地）',date:'2026-07-15' },
-    { city:'大连',type:'成交',name:'大甘(2026)-5号 美林园北侧【捆绑①·溢价36.6%】',district:'甘井子区',area:'30,255',price:'30,221万（楼面6,492元/㎡）',buyer:'大连筑业地产有限公司',date:'2026-08-05' },
-    { city:'大连',type:'成交',name:'大甘(2026)-6号 美林园北侧【捆绑②·溢价33.7%】',district:'甘井子区',area:'46,128',price:'45,622万（楼面6,354元/㎡）',buyer:'大连筑业地产有限公司',date:'2026-08-05' },
-    { city:'大连',type:'成交',name:'大城(2026)-10号 东港K03-1【原恒大迦南公馆·商改住】',district:'中山区',area:'7,478',price:'19,899万（楼面14,672元/㎡·溢价17.8%）',buyer:'大连宏坤房地产开发有限公司',date:'2026-08-07' },
+    { city:'大连',type:'成交',name:'大甘(2026)-5号 美林园北侧【捆绑①·溢价36.6%】',district:'甘井子区',area:'30,255',price:'30,221万（楼面6,492元/㎡）',buyer:'大连筑业地产有限公司',date:'2026-08-05',plate:'机场北',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'大连',type:'成交',name:'大甘(2026)-6号 美林园北侧【捆绑②·溢价33.7%】',district:'甘井子区',area:'46,128',price:'45,622万（楼面6,354元/㎡）',buyer:'大连筑业地产有限公司',date:'2026-08-05',plate:'机场北',plateLabel:'3U1',plateColor:'橙色' },
+    { city:'大连',type:'成交',name:'大城(2026)-10号 东港K03-1【原恒大迦南公馆·商改住】',district:'中山区',area:'7,478',price:'19,899万（楼面14,672元/㎡·溢价17.8%）',buyer:'大连宏坤房地产开发有限公司',date:'2026-08-07',plate:'东港',plateLabel:'3T',plateColor:'红色' },
     { city:'大连',type:'成交',name:'大甘(2026)-7号 万科大家南侧高云路东【≤1.19·万疆】',district:'甘井子区',area:'9,288',price:'10,982万（楼面约10,454元/㎡·溢价36.7%）',buyer:'大连万疆城置业有限责任公司',date:'2026-09-24' },
     { city:'大连',type:'待成交',name:'大甘(2025)-6号 革镇堡中革村【地铁2号线革镇堡站·流拍】',district:'甘井子区',area:'68,000',price:'41,400万（楼面3,802元/㎡起始）',buyer:'无人报价（终止挂牌·三次流拍）',date:'2026-09-16' },
     { city:'大连',type:'成交',name:'大城(2026)-13号 长江东路南春海街西【寺儿沟热电厂D区·≤1.16·帝诚】',district:'中山区',area:'11,506',price:'18,104万（溢价13.12%·楼面13,571元/㎡）',buyer:'大连创玉实业有限责任公司（帝诚建设集团）',date:'2026-10-16' },
@@ -1241,8 +1246,8 @@ function getRealData() {
     // --- 净月法拍 ---
     { city:'长春',type:'法拍',name:'净月区1559.80㎡土地+601㎡独栋别墅【二拍】',district:'净月区',area:'1,560',price:'578（起拍·5.6折）',buyer:'长春净月法院',date:'2026-03-13' },
     // --- 莲花山（公告4/19）---
-    { city:'长春',type:'挂牌',name:'二道区莲花山地块',district:'二道区',area:'132,755',price:'7,185（起始）',buyer:'',date:'2026-04-19' },
-    { city:'长春',type:'成交',name:'二道区莲花山地块（低密别墅·容积率≤1.0）',district:'二道区',area:'132,755',price:'7,185',buyer:'吉林省建设集团有限公司',date:'2026-05-09' },
+    { city:'长春',type:'挂牌',name:'二道区莲花山地块',district:'二道区',area:'132,755',price:'7,185（起始）',buyer:'',date:'2026-04-19',plate:'莲花山板块',plateLabel:'7O',plateColor:'灰色' },
+    { city:'长春',type:'成交',name:'二道区莲花山地块（低密别墅·容积率≤1.0）',district:'二道区',area:'132,755',price:'7,185',buyer:'吉林省建设集团有限公司',date:'2026-05-09',plate:'莲花山板块',plateLabel:'7O',plateColor:'灰色' },
     // --- 北湖区（长公资土挂[2026]16号·公告4/24）---
     { city:'长春',type:'挂牌',name:'北湖区福源街/光机路',district:'北湖区',area:'44,154',price:'23,501（起始）',buyer:'',date:'2026-04-24' },
     { city:'长春',type:'成交',name:'北湖区福源街/光机路',district:'北湖区',area:'44,154',price:'23,501',buyer:'长春新发城市建设置业有限公司',date:'2026-05-14' },
