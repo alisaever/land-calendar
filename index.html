@@ -384,7 +384,7 @@ body {
 <!-- ===== 头部 ===== -->
 <div class="header">
   <h1>🏙️ 东北三城土地市场日历</h1>
-  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.30</span></div>
+  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.31</span></div>
       <div class="update-time" id="updateTime">⏱ 数据加载中...</div>
 </div>
 
@@ -529,7 +529,7 @@ body {
 // ===== 全局状态 =====
 const STORAGE_KEY = 'land_calendar_events';
 const UPDATE_TIME_KEY = 'land_calendar_last_update';
-const DATA_VERSION = 32;  // 递增此数字可强制所有设备刷新数据
+const DATA_VERSION = 33;  // 递增此数字可强制所有设备刷新数据
 const VERSION_KEY = 'land_calendar_data_version';
 
 function updateTimeDisplay() {
@@ -1106,7 +1106,7 @@ function clearAllData() {
 
 // ===== 真实数据（仅住宅/商住/法拍 | 逐条核实竞得人、面积、日期 | 数据采集日：2026-07-28） =====
 function getRealData() {
-  // v2.30·12/1新增：用extdata补充6×6板块标签(plateLabel)与颜色(plateColor)——沈阳全量+大连部分+长春莲花山 | 渲染加彩色板块标签 | 大连9月后/长春2026数据待extdata同步后补
+  // v2.31·12/15刷新：沈阳白塔河二路南成交(中海4.52亿)+美园东路南成交(万锦1.87亿) | 新增长春净月102号(5.85亿·12/25截牌·第三次挂牌) | 66/67号疑似重挂1111/1112号待核实
   const rawData = [
     // ========== 沈阳 ==========
     // --- 北陵农场三期（沈土挂[2025]13号·公告12/26）---
@@ -1174,8 +1174,8 @@ function getRealData() {
     { city:'沈阳',type:'成交',name:'SYTJ202604003 北陵农场二期西【首府新区·地铁6号线西窑站·≤1.7·金垣】',district:'皇姑区',area:'29,719',price:'25,766万（楼面5,100元/㎡·溢价0.79%）',buyer:'沈阳金垣置业有限公司',date:'2026-10-19',plate:'首府西',plateLabel:'3C1',plateColor:'黄色' },
     { city:'沈阳',type:'成交',name:'SYTJ202608011 蒲丰路南-4【沈北七星大街东·R2·≤1.2·荣信】',district:'沈北新区',area:'47,007',price:'14,316万（楼面2,538元/㎡底价）',buyer:'沈阳荣信恒达商业房地产开发有限公司（荣信集团）',date:'2026-11-02',plate:'大学城',plateLabel:'3U1/5U2',plateColor:'黄色' },
     { city:'沈阳',type:'成交',name:'SYTJ202604004 北陵农场二期东【首府新区·地铁6号线西窑站·≤1.6·金垣】',district:'皇姑区',area:'23,025',price:'18,645万（楼面5,061元/㎡底价）',buyer:'沈阳金垣置业有限公司',date:'2026-11-23',plate:'世纪大厦',plateLabel:'3U2',plateColor:'橙色' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606025 美园东路南绮霞街西-1【浑南·R2·≤1.2】',district:'浑南区',area:'25,098',price:'18,748万（起始）',buyer:'待结果',date:'2026-12-07',plate:'奥体',plateLabel:'3U2',plateColor:'橙色' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606021 白塔河二路南沈中大街东【浑南·R2·≤1.6】',district:'浑南区',area:'47,123',price:'45,238万（起始）',buyer:'待结果',date:'2026-12-02',plate:'全运',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202606025 美园东路南绮霞街西-1【奥体西·≤1.2·万锦】',district:'浑南区',area:'25,098',price:'18,748万（楼面6,225元/㎡底价）',buyer:'沈阳万锦房地产开发有限公司（万锦控股）',date:'2026-12-07',plate:'奥体',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'成交',name:'SYTJ202606021 白塔河二路南沈中大街东【新市府·天钻北·≤1.6·中海】',district:'浑南区',area:'47,123',price:'45,238万（楼面6,000元/㎡底价）',buyer:'中海地产（沈阳）有限公司',date:'2026-12-02',plate:'全运',plateLabel:'3U2',plateColor:'橙色' },
     { city:'沈阳',type:'成交',name:'SYTJ202605002 轩兴四路北-1-3【大东望花低密·≤1.4·龙湖】',district:'大东区',area:'65,298',price:'42,417万（楼面4,640元/㎡底价）',buyer:'沈阳恒永置业有限公司（龙湖）',date:'2026-09-30',plate:'榆林',plateLabel:'3U1',plateColor:'橙色' },
     { city:'沈阳',type:'成交',name:'SYTJ202605003 观泉路南-2【大东北大营·原北盛汽车厂·≤2.0·招商】',district:'大东区',area:'107,124',price:'95,126万（楼面4,440元/㎡底价）',buyer:'招商局地产（北京）有限公司（招商蛇口）',date:'2026-09-30',plate:'二台子',plateLabel:'3U1',plateColor:'橙色' },
 
@@ -1270,6 +1270,8 @@ function getRealData() {
     // --- 长春 新挂牌（107号汽开凯达北街·11/23公告 + 113号宽城亚泰大街·11/30公告）---
     { city:'长春',type:'挂牌',name:'长公资土挂[2026]107号 汽开区凯达北街富奥大路【R2·1.5-1.7】',district:'汽开区',area:'81,618',price:'4.17亿（起始）',buyer:'',date:'2026-11-23' },
     { city:'长春',type:'挂牌',name:'长公资土挂[2026]113号 宽城区亚泰大街北环城路【商住·1.7-1.8】',district:'宽城区',area:'85,500',price:'35,239万（起始）',buyer:'',date:'2026-11-30' },
+    // --- 长春 新挂牌（102号净月云友路·11/23公告·第三次挂牌）---
+    { city:'长春',type:'挂牌',name:'长公资土挂[2026]102号 净月区云友路千朋路【商住·≤1.2】',district:'净月区',area:'117,810',price:'58,528万（楼面4,140元/㎡起始）',buyer:'',date:'2026-11-23' },
 
     // --- 长春 待成交（截止日） ---
     { city:'长春',type:'成交',name:'长公资土挂[2026]31号 超凡大街（紧邻吉大尚德·国资托底）',district:'高新区',area:'50,843',price:'30,971（底价·楼面4,061元/㎡）',buyer:'长春新发城市建设置业有限公司',date:'2026-07-16' },
@@ -1283,6 +1285,7 @@ function getRealData() {
     { city:'长春',type:'待成交',name:'长公资土挂[2026]70号 净月区临河街天吉路【商住·1.4-1.5·流拍】',district:'净月区',area:'87,194',price:'51,296万（楼面3,922元/㎡起始）',buyer:'无企业报名（流拍）',date:'2026-11-20' },
     { city:'长春',type:'待成交',name:'长公资土挂[2026]107号 汽开区凯达北街富奥大路【R2·1.5-1.7】',district:'汽开区',area:'81,618',price:'4.17亿（起始）',buyer:'待结果',date:'2026-12-25' },
     { city:'长春',type:'待成交',name:'长公资土挂[2026]113号 宽城区亚泰大街北环城路【商住·1.7-1.8】',district:'宽城区',area:'85,500',price:'35,239万（起始）',buyer:'待结果',date:'2026-12-30' },
+    { city:'长春',type:'待成交',name:'长公资土挂[2026]102号 净月区云友路千朋路【商住·≤1.2·第三次挂牌】',district:'净月区',area:'117,810',price:'58,528万（楼面4,140元/㎡起始）',buyer:'待结果',date:'2026-12-25' },
     { city:'长春',type:'成交',name:'南关区红房子B地块【棚改·福祉大路北·利多】',district:'南关区',area:'11,787',price:'3,025万（成交）',buyer:'吉林省利多房地产开发有限责任公司',date:'2026-10-15' },
   ];
 
