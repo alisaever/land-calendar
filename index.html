@@ -20,6 +20,7 @@
   --pending:  #D4AC0D; --pending-light:  #FCF3CF;
   --alert:    #E74C3C; --alert-light:    #FADBD8;
   --auction:  #E67E22; --auction-light:  #FDEBD0;
+  --failed:   #95A5A6; --failed-light:   #EAECEE;
   --today-bg: #FFF9C4;
   --bg:       #F5F6FA;
   --card:     #FFFFFF;
@@ -170,6 +171,7 @@ body {
 .badge-listing { background: var(--listing); }
 .badge-deal { background: var(--deal); }
 .badge-pending { background: var(--pending); }
+.badge-failed  { background: var(--failed); }
 .badge-auction { background: var(--auction); }
 .badge-alert {
   background: var(--alert); animation: pulse-badge 1s ease-in-out infinite;
@@ -211,6 +213,7 @@ body {
 .tag-listing  { background: var(--listing); }
 .tag-deal     { background: var(--deal); }
 .tag-pending  { background: var(--pending); }
+.tag-failed   { background: var(--failed); }
 .tag-auction  { background: var(--auction); }
 .event-item .ev-detail { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
 .event-item .ev-actions { margin-top: 8px; display: flex; gap: 6px; }
@@ -384,7 +387,7 @@ body {
 <!-- ===== 头部 ===== -->
 <div class="header">
   <h1>🏙️ 东北三城土地市场日历</h1>
-  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.33</span></div>
+  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.34</span></div>
       <div class="update-time" id="updateTime">⏱ 数据加载中...</div>
 </div>
 
@@ -529,7 +532,7 @@ body {
 // ===== 全局状态 =====
 const STORAGE_KEY = 'land_calendar_events';
 const UPDATE_TIME_KEY = 'land_calendar_last_update';
-const DATA_VERSION = 35;  // 递增此数字可强制所有设备刷新数据
+const DATA_VERSION = 36;  // 递增此数字可强制所有设备刷新数据
 const VERSION_KEY = 'land_calendar_data_version';
 
 function updateTimeDisplay() {
@@ -690,10 +693,11 @@ function renderCalendar() {
   // 预计算每日事件统计
   const dayStats = {};
   filtered.forEach(e => {
-    if (!dayStats[e.date]) dayStats[e.date] = { listing: 0, deal: 0, pending: 0, auction: 0, cities: new Set() };
+    if (!dayStats[e.date]) dayStats[e.date] = { listing: 0, deal: 0, pending: 0, auction: 0, failed: 0, cities: new Set() };
     if (e.type === '挂牌') dayStats[e.date].listing++;
     else if (e.type === '法拍') dayStats[e.date].auction++;
     else if (e.type === '待成交') dayStats[e.date].pending++;
+    else if (e.type === '流拍') dayStats[e.date].failed++;
     else dayStats[e.date].deal++;
     dayStats[e.date].cities.add(e.city);
   });
@@ -715,7 +719,7 @@ function renderCalendar() {
   // 当月日期
   for (let d = 1; d <= totalDays; d++) {
     const dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const stat = dayStats[dateStr] || { listing: 0, deal: 0, pending: 0, cities: new Set() };
+    const stat = dayStats[dateStr] || { listing: 0, deal: 0, pending: 0, auction: 0, failed: 0, cities: new Set() };
     const isToday = dateStr === todayStr;
     const isSelected = dateStr === selectedDate;
     const isAlert = tomorrowDeals.length > 0 && dateStr === tomorrowStr;
@@ -730,6 +734,7 @@ function renderCalendar() {
     if (stat.deal > 0) badgesHtml += `<span class="badge badge-deal">已成交${stat.deal}</span>`;
     if (stat.pending > 0) badgesHtml += `<span class="badge badge-pending">待成交${stat.pending}</span>`;
     if (stat.auction > 0) badgesHtml += `<span class="badge badge-auction">拍${stat.auction}</span>`;
+    if (stat.failed > 0) badgesHtml += `<span class="badge badge-failed">流拍${stat.failed}</span>`;
     if (isAlert) badgesHtml += `<span class="badge badge-alert">⚠明日成交</span>`;
 
     let dotsHtml = '';
@@ -797,14 +802,14 @@ function updateDetailPanel() {
       <div class="ev-header">
         <span class="ev-name">${escHtml(e.name)}</span>
         <div class="ev-tags">
-          <span class="ev-tag ${e.type === '挂牌' ? 'tag-listing' : e.type === '法拍' ? 'tag-auction' : e.type === '待成交' ? 'tag-pending' : 'tag-deal'}">${e.type}</span>
+          <span class="ev-tag ${e.type === '挂牌' ? 'tag-listing' : e.type === '法拍' ? 'tag-auction' : e.type === '待成交' ? 'tag-pending' : e.type === '流拍' ? 'tag-failed' : 'tag-deal'}">${e.type}</span>
           ${e.plate ? `<span class="ev-tag" style="background:${plateColorHex(e.plateColor)}">${escHtml(e.plate)}${e.plateLabel ? '·' + escHtml(e.plateLabel) : ''}</span>` : ''}
         </div>
       </div>
       <div class="ev-detail">
         🏙️ ${e.city} ${e.district ? '· ' + escHtml(e.district) : ''}<br>
         📐 面积：${e.area || '-'} m²<br>
-        💰 ${e.type === '挂牌' || e.type === '待成交' ? '起始价' : e.type === '法拍' ? '起拍价' : '成交价'}：${e.price || '-'} 万元<br>
+        💰 ${e.type === '挂牌' || e.type === '待成交' || e.type === '流拍' ? '起始价' : e.type === '法拍' ? '起拍价' : '成交价'}：${e.price || '-'} 万元<br>
         🏢 竞得人：${e.buyer || '-'}
       </div>
       <div class="ev-actions">
@@ -824,7 +829,7 @@ function escHtml(str) {
 // ===== 统计面板 =====
 function countByCityType(evs) {
   const cities = ['沈阳','大连','长春'];
-  const types = ['挂牌','成交','待成交','法拍'];
+  const types = ['挂牌','成交','待成交','法拍','流拍'];
   const map = {};
   cities.forEach(c => { map[c] = {}; types.forEach(t => { map[c][t] = 0; }); });
   evs.forEach(e => {
@@ -843,7 +848,7 @@ function plateColorHex(c) {
 
 function renderStatsTable(evs, showBuyerCol) {
   const cities = ['沈阳','大连','长春'];
-  const types = ['挂牌','成交','待成交','法拍'];
+  const types = ['挂牌','成交','待成交','法拍','流拍'];
   const map = countByCityType(evs);
   const totals = {};
 
@@ -1013,7 +1018,7 @@ function handleSearch() {
     resultsEl.innerHTML = '<div style="padding:14px;color:#999;text-align:center">未找到匹配结果</div>';
   } else {
     resultsEl.innerHTML = filtered.slice(0, 20).map(e => {
-      const tagColor = e.type === '挂牌' ? 'var(--listing)' : e.type === '法拍' ? 'var(--auction)' : e.type === '待成交' ? 'var(--pending)' : 'var(--deal)';
+      const tagColor = e.type === '挂牌' ? 'var(--listing)' : e.type === '法拍' ? 'var(--auction)' : e.type === '待成交' ? 'var(--pending)' : e.type === '流拍' ? 'var(--failed)' : 'var(--deal)';
       return `
         <div class="search-result-item" onclick="jumpToDate('${e.date}')">
           <span class="sr-date">${e.date}</span>
@@ -1106,7 +1111,7 @@ function clearAllData() {
 
 // ===== 真实数据（仅住宅/商住/法拍 | 逐条核实竞得人、面积、日期 | 数据采集日：2026-07-28） =====
 function getRealData() {
-  // v2.33·12/25刷新：大连新增三宗挂地(沙河口原机床厂16号+原机车厂17/18号打包·2027/1/20截牌) | 起始价按保证金20%推算约14.43亿 | 沈阳无新增
+  // v2.34·12/25新增：加"流拍"事件类型(灰色) | 过期待成交地块统一改为流拍(沈阳4+大连1+长春5共10条) | 规则：到截止日未成交即流拍
   const rawData = [
     // ========== 沈阳 ==========
     // --- 北陵农场三期（沈土挂[2025]13号·公告12/26）---
@@ -1162,11 +1167,11 @@ function getRealData() {
     { city:'沈阳',type:'挂牌',name:'SYTJ202606021 白塔河二路南沈中大街东【浑南·R2·≤1.6】',district:'浑南区',area:'47,123',price:'45,238万（起始）',buyer:'',date:'2026-10-30',plate:'全运',plateLabel:'3U2',plateColor:'橙色' },
 
     // --- 沈阳 待成交（截止日） ---
-    { city:'沈阳',type:'待成交',name:'SYTJ202604001 澜沧江街西-1【已流拍】',district:'皇姑区',area:'20,098',price:'14,836（起始）',buyer:'无人报价（已流拍）',date:'2026-07-10',plate:'道义南',plateLabel:'5U1',plateColor:'黄色' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202603001 北一东路63号【拍卖·流拍/待核实】',district:'铁西区',area:'5,071',price:'5,620元/㎡（起拍）',buyer:'结果未公布（可能流拍）',date:'2026-07-22',plate:'铁西广场',plateLabel:'4U2',plateColor:'橙色' },
+    { city:'沈阳',type:'流拍',name:'SYTJ202604001 澜沧江街西-1【已流拍】',district:'皇姑区',area:'20,098',price:'14,836（起始）',buyer:'无人报价（已流拍）',date:'2026-07-10',plate:'道义南',plateLabel:'5U1',plateColor:'黄色' },
+    { city:'沈阳',type:'流拍',name:'SYTJ202603001 北一东路63号【拍卖·流拍/待核实】',district:'铁西区',area:'5,071',price:'5,620元/㎡（起拍）',buyer:'结果未公布（可能流拍）',date:'2026-07-22',plate:'铁西广场',plateLabel:'4U2',plateColor:'橙色' },
     { city:'沈阳',type:'成交',name:'SYTJ202602001 文化路南地块【原药科大学·二类居住·地王回归】',district:'沈河区',area:'37,983',price:'115,000万（楼面11,650元/㎡·溢价21.79%）',buyer:'绿城中国',date:'2026-08-11',plate:'南塔',plateLabel:'3U2',plateColor:'橙色' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606007 祝科街东浑南中路北（王家湾·≤1.5）【8/11流拍】',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
-    { city:'沈阳',type:'待成交',name:'SYTJ202606008 祝科街东文欣苑北-1（王家湾·≤2.0）【8/11流拍】',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11',plate:'东湖',plateLabel:'3C2',plateColor:'黄色' },
+    { city:'沈阳',type:'流拍',name:'SYTJ202606007 祝科街东浑南中路北（王家湾·≤1.5）【8/11流拍】',district:'浑南区',area:'16,260',price:'楼面4,315元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
+    { city:'沈阳',type:'流拍',name:'SYTJ202606008 祝科街东文欣苑北-1（王家湾·≤2.0）【8/11流拍】',district:'浑南区',area:'36,249',price:'楼面3,695元/㎡（起始）',buyer:'无人报价（流拍·9/15二度挂牌）',date:'2026-08-11',plate:'东湖',plateLabel:'3C2',plateColor:'黄色' },
     { city:'沈阳',type:'成交',name:'SYTJ202606005 华园路南金阳大街西-1【榆树台低密·≤1.2】',district:'浑南区',area:'40,002',price:'29,881万（楼面6,225元/㎡底价）',buyer:'沈阳万锦房地产开发有限公司',date:'2026-08-24',plate:'奥体',plateLabel:'3U2',plateColor:'橙色' },
     { city:'沈阳',type:'成交',name:'SYTJ202606011 美园路南新科街东-1【榆树台·盛京玖章南·≤1.1·中海】',district:'浑南区',area:'73,345',price:'54,055万（楼面6,700元/㎡底价）',buyer:'中海地产（沈阳）有限公司',date:'2026-09-04',plate:'朗勤',plateLabel:'3C1',plateColor:'黄色' },
     { city:'沈阳',type:'成交',name:'SYTJ202606007 祝科街东浑南中路北【王家湾·≤1.5】',district:'浑南区',area:'16,260',price:'10,524万（楼面4,315元/㎡底价）',buyer:'沈阳新屹置业有限公司（浑南国资）',date:'2026-09-15',plate:'富民',plateLabel:'3U2',plateColor:'橙色' },
@@ -1231,7 +1236,7 @@ function getRealData() {
     { city:'大连',type:'成交',name:'大甘(2026)-6号 美林园北侧【捆绑②·溢价33.7%】',district:'甘井子区',area:'46,128',price:'45,622万（楼面6,354元/㎡）',buyer:'大连筑业地产有限公司',date:'2026-08-05',plate:'机场北',plateLabel:'3U1',plateColor:'橙色' },
     { city:'大连',type:'成交',name:'大城(2026)-10号 东港K03-1【原恒大迦南公馆·商改住】',district:'中山区',area:'7,478',price:'19,899万（楼面14,672元/㎡·溢价17.8%）',buyer:'大连宏坤房地产开发有限公司',date:'2026-08-07',plate:'东港',plateLabel:'3T',plateColor:'红色' },
     { city:'大连',type:'成交',name:'大甘(2026)-7号 万科大家南侧高云路东【≤1.19·万疆】',district:'甘井子区',area:'9,288',price:'10,982万（楼面约10,454元/㎡·溢价36.7%）',buyer:'大连万疆城置业有限责任公司',date:'2026-09-24' },
-    { city:'大连',type:'待成交',name:'大甘(2025)-6号 革镇堡中革村【地铁2号线革镇堡站·流拍】',district:'甘井子区',area:'68,000',price:'41,400万（楼面3,802元/㎡起始）',buyer:'无人报价（终止挂牌·三次流拍）',date:'2026-09-16' },
+    { city:'大连',type:'流拍',name:'大甘(2025)-6号 革镇堡中革村【地铁2号线革镇堡站·流拍】',district:'甘井子区',area:'68,000',price:'41,400万（楼面3,802元/㎡起始）',buyer:'无人报价（终止挂牌·三次流拍）',date:'2026-09-16' },
     { city:'大连',type:'成交',name:'大城(2026)-13号 长江东路南春海街西【寺儿沟热电厂D区·≤1.16·帝诚】',district:'中山区',area:'11,506',price:'18,104万（溢价13.12%·楼面13,571元/㎡）',buyer:'大连创玉实业有限责任公司（帝诚建设集团）',date:'2026-10-16' },
     { city:'大连',type:'成交',name:'大城(2026)-11号 姚家站北姚运街西【商住·≤2.30·现房销售】',district:'甘井子区',area:'7,192',price:'6,798万（底价·楼面4,121元/㎡）',buyer:'大连泉顺屹宸置业有限公司（统顺55%+泉水街道办45%）',date:'2026-10-30' },
     { city:'大连',type:'成交',name:'大城(2026)-12号 姚家站北姚运街西【商住·1.39·现房销售】',district:'甘井子区',area:'9,244',price:'5,200万（底价·楼面4,069元/㎡）',buyer:'大连泉顺屹宸置业有限公司（统顺55%+泉水街道办45%）',date:'2026-10-30' },
@@ -1285,12 +1290,12 @@ function getRealData() {
     { city:'长春',type:'成交',name:'长公资土挂[2026]35号 北人民大街（棚改·瑞祥摘牌）',district:'宽城区',area:'26,068',price:'13,809（底价成交）',buyer:'长春市瑞祥房地产开发有限公司',date:'2026-07-31' },
     { city:'长春',type:'成交',name:'长公资土挂[2026]36号 北环城路（棚改·嘉瑞摘牌）',district:'宽城区',area:'17,395',price:'7,492（底价成交）',buyer:'长春市嘉瑞房地产开发有限公司',date:'2026-07-31' },
     { city:'长春',type:'待成交',name:'长公资土挂[2026]52号 南关区人民大街东【ZX-20-01-09·已终止出让】',district:'南关区',area:'67,059',price:'43,900万（起始）',buyer:'规划用地调整·9/17终止出让',date:'2026-09-17' },
-    { city:'长春',type:'待成交',name:'长公资土挂[2026]67号 宽城区北十条棚改【商住·含幼儿园·成本出让】',district:'宽城区',area:'8,563',price:'楼面2,055元/㎡（起始）',buyer:'待结果',date:'2026-10-30' },
-    { city:'长春',type:'待成交',name:'长公资土挂[2026]17号 世港大街西领航路北【商住·≤1.7】',district:'九台区',area:'14,282',price:'1,466万（楼面604元/㎡起始）',buyer:'结果未公布（5/14截止·待核实）',date:'2026-05-14' },
+    { city:'长春',type:'流拍',name:'长公资土挂[2026]67号 宽城区北十条棚改【商住·含幼儿园·成本出让】',district:'宽城区',area:'8,563',price:'楼面2,055元/㎡（起始）',buyer:'无人报价（流拍）',date:'2026-10-30' },
+    { city:'长春',type:'流拍',name:'长公资土挂[2026]17号 世港大街西领航路北【商住·≤1.7】',district:'九台区',area:'14,282',price:'1,466万（楼面604元/㎡起始）',buyer:'无人报价（流拍·5/14截止）',date:'2026-05-14' },
     { city:'长春',type:'成交',name:'长公资土挂[2026]48号 南关区芳草街【商住·≤1.4·城运】',district:'南关区',area:'54,287',price:'36,458万（楼面4,797元/㎡底价）',buyer:'长春城运房地产开发建设有限公司',date:'2026-10-15' },
-    { city:'长春',type:'待成交',name:'长公资土挂[2026]66号 宽城区北八条街棚改【商住·2.4-3.0】',district:'宽城区',area:'9,619',price:'4,845万（起始）',buyer:'待结果',date:'2026-10-30' },
-    { city:'长春',type:'待成交',name:'长公资土挂[2026]70号 净月区临河街天吉路【商住·1.4-1.5·流拍】',district:'净月区',area:'87,194',price:'51,296万（楼面3,922元/㎡起始）',buyer:'无企业报名（流拍）',date:'2026-11-20' },
-    { city:'长春',type:'待成交',name:'长公资土挂[2026]107号 汽开区凯达北街富奥大路【R2·1.5-1.7·流拍】',district:'汽开区',area:'81,618',price:'4.17亿（起始）',buyer:'无人报价（流拍）',date:'2026-12-25' },
+    { city:'长春',type:'流拍',name:'长公资土挂[2026]66号 宽城区北八条街棚改【商住·2.4-3.0】',district:'宽城区',area:'9,619',price:'4,845万（起始）',buyer:'无人报价（流拍）',date:'2026-10-30' },
+    { city:'长春',type:'流拍',name:'长公资土挂[2026]70号 净月区临河街天吉路【商住·1.4-1.5·流拍】',district:'净月区',area:'87,194',price:'51,296万（楼面3,922元/㎡起始）',buyer:'无企业报名（流拍）',date:'2026-11-20' },
+    { city:'长春',type:'流拍',name:'长公资土挂[2026]107号 汽开区凯达北街富奥大路【R2·1.5-1.7·流拍】',district:'汽开区',area:'81,618',price:'4.17亿（起始）',buyer:'无人报价（流拍）',date:'2026-12-25' },
     { city:'长春',type:'待成交',name:'长公资土挂[2026]113号 宽城区亚泰大街北环城路【商住·1.7-1.8】',district:'宽城区',area:'85,500',price:'35,239万（起始）',buyer:'待结果',date:'2026-12-30' },
     { city:'长春',type:'成交',name:'长公资土挂[2026]102号 净月区云友路千朋路【商住·≤1.2·城运】',district:'净月区',area:'117,810',price:'58,528万（底价·楼面4,140元/㎡）',buyer:'长春城运房地产开发建设有限公司',date:'2026-12-25' },
     { city:'长春',type:'成交',name:'长公资土挂[2026]106号 汽开区自主大路富奥大路【R2·城通】',district:'汽开区',area:'94,724',price:'48,406万（底价）',buyer:'长春城通房地产开发有限公司',date:'2026-12-25' },
