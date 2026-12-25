@@ -387,7 +387,7 @@ body {
 <!-- ===== 头部 ===== -->
 <div class="header">
   <h1>🏙️ 东北三城土地市场日历</h1>
-  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.34</span></div>
+  <div class="subtitle">沈阳 · 大连 · 长春 — 住宅/商住/法拍土地信息追踪 | 数据来源：自然资源部土地市场网 &amp; 各市公共资源交易平台 &amp; 京东/阿里司法拍卖 <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px">v2.35</span></div>
       <div class="update-time" id="updateTime">⏱ 数据加载中...</div>
 </div>
 
@@ -532,7 +532,7 @@ body {
 // ===== 全局状态 =====
 const STORAGE_KEY = 'land_calendar_events';
 const UPDATE_TIME_KEY = 'land_calendar_last_update';
-const DATA_VERSION = 36;  // 递增此数字可强制所有设备刷新数据
+const DATA_VERSION = 37;  // 递增此数字可强制所有设备刷新数据
 const VERSION_KEY = 'land_calendar_data_version';
 
 function updateTimeDisplay() {
@@ -810,7 +810,7 @@ function updateDetailPanel() {
         🏙️ ${e.city} ${e.district ? '· ' + escHtml(e.district) : ''}<br>
         📐 面积：${e.area || '-'} m²<br>
         💰 ${e.type === '挂牌' || e.type === '待成交' || e.type === '流拍' ? '起始价' : e.type === '法拍' ? '起拍价' : '成交价'}：${e.price || '-'} 万元<br>
-        🏢 竞得人：${e.buyer || '-'}
+        ${e.type === '流拍' ? '🏷️ 结果' : '🏢 竞得人'}：${e.buyer || '-'}
       </div>
       <div class="ev-actions">
         <button class="btn-sm" onclick="openEditModal('${e.id}')">✏️ 编辑</button>
@@ -1111,7 +1111,7 @@ function clearAllData() {
 
 // ===== 真实数据（仅住宅/商住/法拍 | 逐条核实竞得人、面积、日期 | 数据采集日：2026-07-28） =====
 function getRealData() {
-  // v2.34·12/25新增：加"流拍"事件类型(灰色) | 过期待成交地块统一改为流拍(沈阳4+大连1+长春5共10条) | 规则：到截止日未成交即流拍
+  // v2.35·12/25修复：流拍地块事件详情"竞得人"改"结果"(流拍无竞得人) | 价格行显示起始价
   const rawData = [
     // ========== 沈阳 ==========
     // --- 北陵农场三期（沈土挂[2025]13号·公告12/26）---
